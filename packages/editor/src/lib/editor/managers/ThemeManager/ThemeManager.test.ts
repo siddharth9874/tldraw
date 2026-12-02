@@ -51,3 +51,23 @@ describe('setCurrentTheme', () => {
 		expect(editor.getCurrentTheme()).toBe(oceanTheme)
 	})
 })
+
+describe('initialTheme', () => {
+	it('starts with the registered initial theme', () => {
+		editor.dispose()
+		editor = new TestEditor({ themes: { ocean: oceanTheme }, initialTheme: 'ocean' })
+
+		expect(editor.getCurrentThemeId()).toBe('ocean')
+		expect(editor.getCurrentTheme()).toBe(oceanTheme)
+		expect(warn).not.toHaveBeenCalled()
+	})
+
+	it('warns and falls back to default when the initial theme is not registered', () => {
+		editor.dispose()
+		editor = new TestEditor({ themes: { ocean: oceanTheme }, initialTheme: 'sunset' })
+
+		expect(warn).toHaveBeenCalledWith("Theme 'sunset' not found. Available themes: default, ocean")
+		expect(editor.getCurrentThemeId()).toBe('default')
+		expect(editor.getCurrentTheme()).toBe(DEFAULT_THEME)
+	})
+})

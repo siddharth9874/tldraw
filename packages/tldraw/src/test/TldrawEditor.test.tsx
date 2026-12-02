@@ -8,6 +8,7 @@ import {
 	TLAssetStore,
 	TLShape,
 	TLShapeId,
+	TLThemeId,
 	TldrawEditor,
 	createShapeId,
 	createTLStore,
@@ -48,6 +49,30 @@ describe('<TldrawEditor />', () => {
 			waitForPatterns: false,
 		})
 		await screen.findByTestId('canvas')
+	})
+
+	it('falls back to the default theme when the initial theme is not registered', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(noop)
+		let mountedEditor: Editor | undefined
+
+		try {
+			await renderTldrawComponent(
+				<Tldraw
+					initialTheme={'missing' as TLThemeId}
+					onMount={(editor) => {
+						mountedEditor = editor
+					}}
+				/>,
+				{ waitForPatterns: false }
+			)
+
+			await screen.findByTestId('canvas')
+			expect(mountedEditor?.getCurrentThemeId()).toBe('default')
+			expect(warn).toHaveBeenCalledWith("Theme 'missing' not found. Available themes: default")
+			expect(warn).toHaveBeenCalledTimes(1)
+		} finally {
+			warn.mockRestore()
+		}
 	})
 
 	it('Creates its own store with core shapes', async () => {

@@ -191,7 +191,8 @@ export interface TldrawEditorBaseProps {
 	themes?: Partial<TLThemes>
 
 	/**
-	 * The id of the initially active theme. Defaults to `'default'`.
+	 * The id of the initially active theme. Defaults to `'default'`. If the id is unregistered,
+	 * the editor falls back to `'default'` and logs a warning in development.
 	 */
 	initialTheme?: TLThemeId
 
@@ -543,6 +544,7 @@ function TldrawEditorWithReadyStore({
 	const [editor, setEditor] = useRefState<Editor | null>(null)
 
 	const canvasRef = useRef<HTMLDivElement | null>(null)
+	const initialThemeRef = useRef(initialTheme)
 
 	const _deepLinks = options?.deepLinks
 	const deepLinks = useShallowObjectIdentity(_deepLinks === true ? {} : _deepLinks)
@@ -596,6 +598,7 @@ function TldrawEditorWithReadyStore({
 				themes,
 				initialTheme,
 			} = editorOptionsRef.current
+			initialThemeRef.current = initialTheme
 			const editor = new Editor({
 				store,
 				shapeUtils,
@@ -686,7 +689,9 @@ function TldrawEditorWithReadyStore({
 	}, [editor, themes])
 
 	useLayoutEffect(() => {
-		if (editor && initialTheme) {
+		if (!editor || initialThemeRef.current === initialTheme) return
+		initialThemeRef.current = initialTheme
+		if (initialTheme) {
 			editor.setCurrentTheme(initialTheme)
 		}
 	}, [editor, initialTheme])

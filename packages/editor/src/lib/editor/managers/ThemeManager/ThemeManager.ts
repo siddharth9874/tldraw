@@ -16,6 +16,12 @@ export function resolveThemes(themes?: Partial<TLThemes>): TLThemes {
 	return { default: DEFAULT_THEME, ...themes } as TLThemes
 }
 
+function warnForMissingTheme(id: TLThemeId, themes: TLThemes) {
+	if (process.env.NODE_ENV !== 'production') {
+		console.warn(`Theme '${id}' not found. Available themes: ${Object.keys(themes).join(', ')}`)
+	}
+}
+
 /**
  * Manages the editor's color themes.
  *
@@ -42,7 +48,11 @@ export class ThemeManager {
 		}
 	) {
 		this._themes = atom('ThemeManager._definitions', options.themes)
-		this._currentThemeId = atom('ThemeManager._currentThemeName', options.initial)
+		const initialTheme = options.initial in options.themes ? options.initial : 'default'
+		if (initialTheme !== options.initial) {
+			warnForMissingTheme(options.initial, options.themes)
+		}
+		this._currentThemeId = atom('ThemeManager._currentThemeName', initialTheme)
 	}
 
 	/** Get the current color mode based on the user's dark mode preference. */
@@ -77,11 +87,7 @@ export class ThemeManager {
 		// Storing an unregistered id would make getCurrentTheme() return
 		// undefined despite its TLTheme return type.
 		if (!(id in this._themes.get())) {
-			if (process.env.NODE_ENV !== 'production') {
-				console.warn(
-					`Theme '${id}' not found. Available themes: ${Object.keys(this._themes.get()).join(', ')}`
-				)
-			}
+			warnForMissingTheme(id, this._themes.get())
 			return
 		}
 

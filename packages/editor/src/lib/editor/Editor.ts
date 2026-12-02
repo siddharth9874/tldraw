@@ -298,7 +298,8 @@ export interface TLEditorOptions {
 	 */
 	themes?: Partial<TLThemes>
 	/**
-	 * The id of the initially active theme. Defaults to `'default'`.
+	 * The id of the initially active theme. Defaults to `'default'`. If the id is unregistered,
+	 * the editor falls back to `'default'` and logs a warning in development.
 	 */
 	initialTheme?: TLThemeId
 	/**
